@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello World</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: background-color 0.8s ease, color 0.8s ease;
+        }
+
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.15;
+            animation: float 20s infinite ease-in-out;
+            filter: blur(40px);
+        }
+
+        .shape-1 {
+            width: 300px;
+            height: 300px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 400px;
+            height: 400px;
+            top: 60%;
+            right: 10%;
+            animation-delay: -7s;
+        }
+
+        .shape-3 {
+            width: 250px;
+            height: 250px;
+            bottom: 10%;
+            left: 50%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(30px, -30px) scale(1.1);
+            }
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 2rem;
+            max-width: 900px;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 12vw, 8rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            opacity: 0;
+            animation: fadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            margin-bottom: 1.5rem;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: 400;
+            line-height: 1.5;
+            opacity: 0;
+            animation: fadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            .floating-shape {
+                filter: blur(30px);
+            }
+
+            .shape-1, .shape-2, .shape-3 {
+                width: 200px;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+    </div>
+
+    <canvas class="confetti-canvas" id="confetti"></canvas>
+
+    <div class="container">
+        <h1>Hello World</h1>
+        <p class="subtitle" id="joke"></p>
+    </div>
+
+    <script>
+        // Catppuccin color palettes
+        const catppuccin = {
+            latte: {
+                base: '#eff1f5',
+                text: '#4c4f69',
+                subtext: '#6c6f85',
+                accent1: '#1e66f5', // blue
+                accent2: '#e64553', // red
+                accent3: '#179299', // teal
+            },
+            frappe: {
+                base: '#303446',
+                text: '#c6d0f5',
+                subtext: '#a5adce',
+                accent1: '#8caaee', // blue
+                accent2: '#e78284', // red
+                accent3: '#81c8be', // teal
+            },
+            macchiato: {
+                base: '#24273a',
+                text: '#cad3f5',
+                subtext: '#a5adcb',
+                accent1: '#8aadf4', // blue
+                accent2: '#ed8796', // red
+                accent3: '#8bd5ca', // teal
+            },
+            mocha: {
+                base: '#1e1e2e',
+                text: '#cdd6f4',
+                subtext: '#a6adc8',
+                accent1: '#89b4fa', // blue
+                accent2: '#f38ba8', // red
+                accent3: '#94e2d5', // teal
+            }
+        };
+
+        // Designer jokes
+        const jokes = [
+            "I'm not arguing, I'm just explaining why my padding is correct.",
+            "There are 10 types of designers: those who understand hexadecimal, and F the rest.",
+            "Comic Sans walks into a bar. Bartender says, 'We don't serve your type here.'",
+            "Why did the designer refuse to use Arial? Because sans means 'without', and they were already without taste.",
+            "My designer portfolio is like my social life: full of white space and carefully curated moments.",
+            "I'm not procrastinating, I'm just letting the design marinate in my subconscious.",
+            "Helvetica and Times New Roman walk into a bar. Bartender says, 'Get out! We don't serve your type!'",
+        ];
+
+        // Pick random flavor and joke
+        const flavors = Object.keys(catppuccin);
+        const randomFlavor = flavors[Math.floor(Math.random() * flavors.length)];
+        const palette = catppuccin[randomFlavor];
+        const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
+
+        // Apply theme
+        document.body.style.backgroundColor = palette.base;
+        document.body.style.color = palette.text;
+        document.querySelector('h1').style.color = palette.accent1;
+        document.querySelector('.subtitle').style.color = palette.subtext;
+        document.getElementById('joke').textContent = randomJoke;
+
+        // Apply colors to floating shapes
+        const shapes = document.querySelectorAll('.floating-shape');
+        shapes[0].style.backgroundColor = palette.accent1;
+        shapes[1].style.backgroundColor = palette.accent2;
+        shapes[2].style.backgroundColor = palette.accent3;
+
+        // Confetti animation
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        console.log('Canvas initialized:', canvas.width, 'x', canvas.height);
+
+        class Confetti {
+            constructor(delay = 0) {
+                this.x = Math.random() * canvas.width;
+                this.y = -50 - Math.random() * 200; // Start higher up
+                this.size = Math.random() * 10 + 10; // Bigger: 10-20px
+                this.speedY = Math.random() * 2 + 1.5; // Faster: 1.5-3.5
+                this.speedX = Math.random() * 4 - 2; // More horizontal drift
+                this.color = [palette.accent1, palette.accent2, palette.accent3][Math.floor(Math.random() * 3)];
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 8 - 4;
+                this.opacity = 0;
+                this.shape = Math.random() > 0.5 ? 'square' : 'circle';
+                this.delay = delay;
+                this.age = 0;
+            }
+
+            update() {
+                this.age++;
+
+                // Fade in during delay period
+                if (this.age < this.delay) {
+                    return;
+                }
+
+                if (this.opacity < 1) {
+                    this.opacity = Math.min(1, this.opacity + 0.05);
+                }
+
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+
+                // Add some gravity
+                this.speedY += 0.02;
+
+                // Fade out near the bottom
+                if (this.y > canvas.height * 0.75) {
+                    this.opacity = Math.max(0, 1 - (this.y - canvas.height * 0.75) / (canvas.height * 0.25));
+                }
+            }
+
+            draw() {
+                if (this.age < this.delay) return;
+
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+
+                if (this.shape === 'circle') {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                }
+
+                ctx.restore();
+            }
+
+            isDead() {
+                return this.y > canvas.height + 50;
+            }
+        }
+
+        const confettiPieces = [];
+        const confettiCount = 120;
+
+        // Create all confetti pieces immediately with staggered delays
+        for (let i = 0; i < confettiCount; i++) {
+            confettiPieces.push(new Confetti(i * 2));
+        }
+
+        console.log(`Created ${confettiCount} confetti pieces`);
+
+        let animationStarted = false;
+
+        function animateConfetti() {
+            if (!animationStarted) {
+                console.log('Confetti animation started!');
+                animationStarted = true;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Update and draw all pieces
+            for (let i = confettiPieces.length - 1; i >= 0; i--) {
+                confettiPieces[i].update();
+                confettiPieces[i].draw();
+
+                // Remove dead pieces
+                if (confettiPieces[i].isDead()) {
+                    confettiPieces.splice(i, 1);
+                }
+            }
+
+            // Continue animation while pieces exist
+            if (confettiPieces.length > 0) {
+                requestAnimationFrame(animateConfetti);
+            } else {
+                console.log('Confetti animation complete');
+            }
+        }
+
+        // Start animation immediately
+        animateConfetti();
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>

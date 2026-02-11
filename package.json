@@ -1,0 +1,17 @@
+{
+  "name": "hello-world-landing",
+  "version": "1.0.0",
+  "description": "A stunning, minimal landing page with Apple-inspired aesthetics",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --port 5000 index.html"
+  },
+  "keywords": [
+    "landing-page",
+    "catppuccin",
+    "minimal",
+    "modern"
+  ],
+  "author": "",
+  "license": "MIT"
+}
