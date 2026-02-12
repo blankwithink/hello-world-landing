@@ -19,7 +19,7 @@
             align-items: center;
             justify-content: center;
             position: relative;
-            transition: background-color 0.8s ease, color 0.8s ease;
+            transition: background-color 10s ease, color 10s ease;
         }
 
         .background {
@@ -92,7 +92,7 @@
             opacity: 0;
             animation: fadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             margin-bottom: 1.5rem;
-            transition: color 0.8s ease;
+            transition: color 10s ease;
         }
 
         .subtitle {
@@ -103,11 +103,11 @@
             animation: fadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
             max-width: 700px;
             margin: 0 auto;
-            transition: color 0.8s ease, opacity 0.4s ease;
+            transition: color 10s ease, opacity 0.4s ease;
         }
 
         .floating-shape {
-            transition: background-color 0.8s ease;
+            transition: background-color 10s ease;
         }
 
         @keyframes fadeInUp {
@@ -162,39 +162,71 @@
     </div>
 
     <script>
-        // Catppuccin color palettes
-        const catppuccin = {
-            latte: {
-                base: '#eff1f5',
-                text: '#4c4f69',
-                subtext: '#6c6f85',
-                accent1: '#1e66f5', // blue
-                accent2: '#e64553', // red
-                accent3: '#179299', // teal
+        // Rainbow color palettes - vibrant and distinct
+        const rainbowThemes = {
+            sunset: {
+                base: '#FF6B6B',      // Coral red
+                text: '#FFFFFF',
+                subtext: '#FFE5E5',
+                accent1: '#FFD93D',   // Golden yellow
+                accent2: '#FF8E53',   // Orange
+                accent3: '#FF5757',   // Red
             },
-            frappe: {
-                base: '#303446',
-                text: '#c6d0f5',
-                subtext: '#a5adce',
-                accent1: '#8caaee', // blue
-                accent2: '#e78284', // red
-                accent3: '#81c8be', // teal
+            ocean: {
+                base: '#4ECDC4',      // Turquoise
+                text: '#FFFFFF',
+                subtext: '#E8F9F7',
+                accent1: '#45B7D1',   // Sky blue
+                accent2: '#96CEB4',   // Mint
+                accent3: '#5DADE2',   // Ocean blue
             },
-            macchiato: {
-                base: '#24273a',
-                text: '#cad3f5',
-                subtext: '#a5adcb',
-                accent1: '#8aadf4', // blue
-                accent2: '#ed8796', // red
-                accent3: '#8bd5ca', // teal
+            lavender: {
+                base: '#A06CD5',      // Purple
+                text: '#FFFFFF',
+                subtext: '#F3E8FF',
+                accent1: '#E8A0BF',   // Pink
+                accent2: '#C77DFF',   // Light purple
+                accent3: '#7209B7',   // Deep purple
             },
-            mocha: {
-                base: '#1e1e2e',
-                text: '#cdd6f4',
-                subtext: '#a6adc8',
-                accent1: '#89b4fa', // blue
-                accent2: '#f38ba8', // red
-                accent3: '#94e2d5', // teal
+            forest: {
+                base: '#2ECC71',      // Green
+                text: '#FFFFFF',
+                subtext: '#E8F8F5',
+                accent1: '#52D273',   // Light green
+                accent2: '#27AE60',   // Forest green
+                accent3: '#F39C12',   // Gold
+            },
+            midnight: {
+                base: '#2C3E50',      // Dark blue
+                text: '#ECF0F1',
+                subtext: '#BDC3C7',
+                accent1: '#3498DB',   // Blue
+                accent2: '#9B59B6',   // Purple
+                accent3: '#E74C3C',   // Red
+            },
+            sunrise: {
+                base: '#FF9A56',      // Orange
+                text: '#FFFFFF',
+                subtext: '#FFF5E6',
+                accent1: '#FFCD38',   // Yellow
+                accent2: '#FF6B9D',   // Pink
+                accent3: '#FF8E53',   // Light orange
+            },
+            berry: {
+                base: '#E91E63',      // Magenta
+                text: '#FFFFFF',
+                subtext: '#FCE4EC',
+                accent1: '#F06292',   // Pink
+                accent2: '#BA68C8',   // Purple
+                accent3: '#FF4081',   // Hot pink
+            },
+            sky: {
+                base: '#00BCD4',      // Cyan
+                text: '#FFFFFF',
+                subtext: '#E0F7FA',
+                accent1: '#4DD0E1',   // Light cyan
+                accent2: '#26C6DA',   // Teal
+                accent3: '#00ACC1',   // Dark cyan
             }
         };
 
@@ -210,13 +242,13 @@
         ];
 
         // Elements
-        const flavors = Object.keys(catppuccin);
+        const themeNames = Object.keys(rainbowThemes);
         const shapes = document.querySelectorAll('.floating-shape');
         const jokeElement = document.getElementById('joke');
         const h1Element = document.querySelector('h1');
         const subtitleElement = document.querySelector('.subtitle');
 
-        let currentPalette = null;
+        let currentTheme = null;
         let usedJokes = [];
 
         // Function to get a random joke (avoid repeating until all are used)
@@ -230,20 +262,20 @@
             return joke;
         }
 
-        // Function to apply theme with smooth transition
+        // Function to apply theme with smooth 10-second transition
         function applyTheme() {
-            // Pick random flavor (avoid current one)
-            let availableFlavors = flavors.filter(f => f !== currentPalette);
-            const randomFlavor = availableFlavors[Math.floor(Math.random() * availableFlavors.length)];
-            currentPalette = randomFlavor;
-            const palette = catppuccin[randomFlavor];
+            // Pick random theme (avoid current one for visible change)
+            let availableThemes = themeNames.filter(t => t !== currentTheme);
+            const randomTheme = availableThemes[Math.floor(Math.random() * availableThemes.length)];
+            currentTheme = randomTheme;
+            const palette = rainbowThemes[randomTheme];
             const randomJoke = getRandomJoke();
 
-            // Fade out subtitle
+            // Fade out subtitle briefly
             subtitleElement.style.opacity = '0';
 
             setTimeout(() => {
-                // Apply theme colors
+                // Apply theme colors - CSS transitions will make it smooth over 10s
                 document.body.style.backgroundColor = palette.base;
                 document.body.style.color = palette.text;
                 h1Element.style.color = palette.accent1;
@@ -261,13 +293,13 @@
                 }, 50);
             }, 400);
 
-            console.log(`Theme changed to: ${randomFlavor}`);
+            console.log(`🌈 Theme smoothly transitioning to: ${randomTheme} over 10 seconds`);
         }
 
         // Apply initial theme
         applyTheme();
 
-        // Auto-cycle every 10 seconds
+        // Auto-cycle every 10 seconds (smooth transition happens via CSS)
         setInterval(applyTheme, 10000);
 
         // Confetti animation
@@ -349,11 +381,11 @@
 
         // Create confetti with initial palette colors
         function createConfetti() {
-            const palette = catppuccin[currentPalette];
+            const palette = rainbowThemes[currentTheme];
             for (let i = 0; i < confettiCount; i++) {
                 confettiPieces.push(new Confetti(i * 2, palette));
             }
-            console.log(`Created ${confettiCount} confetti pieces`);
+            console.log(`🎉 Created ${confettiCount} confetti pieces`);
         }
 
         // Wait for initial theme to be set
