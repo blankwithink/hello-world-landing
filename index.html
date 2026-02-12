@@ -92,6 +92,7 @@
             opacity: 0;
             animation: fadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             margin-bottom: 1.5rem;
+            transition: color 0.8s ease;
         }
 
         .subtitle {
@@ -102,6 +103,11 @@
             animation: fadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
             max-width: 700px;
             margin: 0 auto;
+            transition: color 0.8s ease, opacity 0.4s ease;
+        }
+
+        .floating-shape {
+            transition: background-color 0.8s ease;
         }
 
         @keyframes fadeInUp {
@@ -203,24 +209,66 @@
             "Helvetica and Times New Roman walk into a bar. Bartender says, 'Get out! We don't serve your type!'",
         ];
 
-        // Pick random flavor and joke
+        // Elements
         const flavors = Object.keys(catppuccin);
-        const randomFlavor = flavors[Math.floor(Math.random() * flavors.length)];
-        const palette = catppuccin[randomFlavor];
-        const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
-
-        // Apply theme
-        document.body.style.backgroundColor = palette.base;
-        document.body.style.color = palette.text;
-        document.querySelector('h1').style.color = palette.accent1;
-        document.querySelector('.subtitle').style.color = palette.subtext;
-        document.getElementById('joke').textContent = randomJoke;
-
-        // Apply colors to floating shapes
         const shapes = document.querySelectorAll('.floating-shape');
-        shapes[0].style.backgroundColor = palette.accent1;
-        shapes[1].style.backgroundColor = palette.accent2;
-        shapes[2].style.backgroundColor = palette.accent3;
+        const jokeElement = document.getElementById('joke');
+        const h1Element = document.querySelector('h1');
+        const subtitleElement = document.querySelector('.subtitle');
+
+        let currentPalette = null;
+        let usedJokes = [];
+
+        // Function to get a random joke (avoid repeating until all are used)
+        function getRandomJoke() {
+            if (usedJokes.length === jokes.length) {
+                usedJokes = [];
+            }
+            const availableJokes = jokes.filter(j => !usedJokes.includes(j));
+            const joke = availableJokes[Math.floor(Math.random() * availableJokes.length)];
+            usedJokes.push(joke);
+            return joke;
+        }
+
+        // Function to apply theme with smooth transition
+        function applyTheme() {
+            // Pick random flavor (avoid current one)
+            let availableFlavors = flavors.filter(f => f !== currentPalette);
+            const randomFlavor = availableFlavors[Math.floor(Math.random() * availableFlavors.length)];
+            currentPalette = randomFlavor;
+            const palette = catppuccin[randomFlavor];
+            const randomJoke = getRandomJoke();
+
+            // Fade out subtitle
+            subtitleElement.style.opacity = '0';
+
+            setTimeout(() => {
+                // Apply theme colors
+                document.body.style.backgroundColor = palette.base;
+                document.body.style.color = palette.text;
+                h1Element.style.color = palette.accent1;
+                subtitleElement.style.color = palette.subtext;
+                jokeElement.textContent = randomJoke;
+
+                // Apply colors to floating shapes
+                shapes[0].style.backgroundColor = palette.accent1;
+                shapes[1].style.backgroundColor = palette.accent2;
+                shapes[2].style.backgroundColor = palette.accent3;
+
+                // Fade in subtitle
+                setTimeout(() => {
+                    subtitleElement.style.opacity = '1';
+                }, 50);
+            }, 400);
+
+            console.log(`Theme changed to: ${randomFlavor}`);
+        }
+
+        // Apply initial theme
+        applyTheme();
+
+        // Auto-cycle every 10 seconds
+        setInterval(applyTheme, 10000);
 
         // Confetti animation
         const canvas = document.getElementById('confetti');
@@ -231,7 +279,7 @@
         console.log('Canvas initialized:', canvas.width, 'x', canvas.height);
 
         class Confetti {
-            constructor(delay = 0) {
+            constructor(delay = 0, palette) {
                 this.x = Math.random() * canvas.width;
                 this.y = -50 - Math.random() * 200; // Start higher up
                 this.size = Math.random() * 10 + 10; // Bigger: 10-20px
@@ -299,12 +347,17 @@
         const confettiPieces = [];
         const confettiCount = 120;
 
-        // Create all confetti pieces immediately with staggered delays
-        for (let i = 0; i < confettiCount; i++) {
-            confettiPieces.push(new Confetti(i * 2));
+        // Create confetti with initial palette colors
+        function createConfetti() {
+            const palette = catppuccin[currentPalette];
+            for (let i = 0; i < confettiCount; i++) {
+                confettiPieces.push(new Confetti(i * 2, palette));
+            }
+            console.log(`Created ${confettiCount} confetti pieces`);
         }
 
-        console.log(`Created ${confettiCount} confetti pieces`);
+        // Wait for initial theme to be set
+        setTimeout(createConfetti, 100);
 
         let animationStarted = false;
 
